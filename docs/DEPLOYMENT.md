@@ -1,42 +1,40 @@
 # Deployment
 
-| Part | Where | Deployed by |
+Every push to `main` runs `.github/workflows/ci.yml`: it tests everything, deploys the backend, then the web app.
+Pull requests only run the tests.
+
+| Part | Where | Source |
 | --- | --- | --- |
-| Web app | GitHub Pages | `.github/workflows/ci.yml`, on every push to `main` |
-| Database, sign-in, live sync, images | Supabase (free plan) | `supabase/migrations`, through the Supabase MCP server or CLI |
-| MCP server for AI agents | Supabase Edge Function `mcp` | `supabase/functions/mcp`, through the Supabase MCP server or CLI |
+| Web app | GitHub Pages, <https://eyalfink.github.io/simple-shopping-list/> | `src` |
+| Database, live sync, images | Supabase project `gdicvwthvyzvuekmeyhl` (free plan) | `supabase/migrations` |
+| Sign-in settings | same project | `supabase/config.toml` |
+| MCP server for AI agents | same project, Edge Function `mcp` | `supabase/functions/mcp` |
 
-## First-time setup
+Change these in the repository, not in the Supabase dashboard: the next deploy overwrites every setting that
+`config.toml` declares. Never edit a migration that was already deployed; add a new file instead.
 
-1. Create a Supabase project, apply the migration, and deploy the `mcp` function **with JWT verification
-   off** (the function checks tokens itself; discovery has to work without one).
-2. Commit `.env.production`. Both values are public by design; access is enforced by the row level security
-   policies in the migration.
+## One-time setup
 
-   ```
-   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-   ```
+1. **GitHub Pages:** in the repository, set **Settings → Pages → Source** to **GitHub Actions**.
+2. **Supabase token:** create one under [Account → Access Tokens](https://supabase.com/dashboard/account/tokens),
+   limited to this project, with these permissions:
+   - **Read-write:** Database, Edge Functions, Auth config, Database config, Data API config, Storage config,
+     Network restrictions, SSL config, Database webhooks config, Project admin/settings
+   - **Read:** Projects, Add-ons, Realtime config, Pooling config
 
-3. In the Supabase dashboard (the Supabase MCP server has no tool for these settings):
-   - **Authentication → Sign In / Providers → Email**: turn off **Confirm email**. The built-in mail service
-     only delivers to members of the Supabase organization, so other people could never confirm.
-   - **Authentication → URL Configuration**: set **Site URL** to `https://eyalfink.github.io/simple-shopping-list`.
-   - **Authentication → OAuth Server**: enable it, set the authorization path to `/oauth/consent`, and allow
-     dynamic client registration. Agents need this to connect.
-   - **JWT signing keys**: check that the current key is asymmetric (ES256 or RS256). The MCP server rejects
-     legacy HS256 tokens.
-4. In the GitHub repository, set **Settings → Pages → Source** to **GitHub Actions**, then merge to `main`.
+   These come from the PERMISSIONS section of `npx supabase <command> --help`; the dashboard may word them
+   slightly differently. If a deploy fails with a permission error, the message names the missing one.
+3. **GitHub secret:** save the token under **Settings → Secrets and variables → Actions** as
+   `SUPABASE_ACCESS_TOKEN`. Do not commit it or paste it in a chat.
 
 ### Optional: Google sign-in
 
-Enable the Google provider in Supabase with an OAuth client from Google Cloud, add
-`https://eyalfink.github.io/simple-shopping-list/**` to the redirect URLs, and add `VITE_GOOGLE_LOGIN=true` to
-`.env.production`.
+Enable the Google provider in Supabase with an OAuth client from Google Cloud, and add `VITE_GOOGLE_LOGIN=true`
+to `.env.production`.
 
 ## Connecting an AI agent
 
-Settings in the app shows the MCP address (`https://<project-ref>.supabase.co/functions/v1/mcp`). Add it as a
+Settings in the app shows the MCP address (`https://gdicvwthvyzvuekmeyhl.supabase.co/functions/v1/mcp`). Add it as a
 custom connector in Claude, sign in, and approve. The agent acts as that user and can only reach their household.
 
 ## Good to know
@@ -45,7 +43,7 @@ custom connector in Claude, sign in, and approve. The agent acts as that user an
   dashboard.
 - Forgotten passwords have to be reset by the project owner in the Supabase dashboard, unless custom SMTP or Google sign-in is set up.
 - Anyone can open an account, but sees nothing without an invite. To close registration once everyone has
-  joined, turn off **Allow new users to sign up**.
+  joined, set `enable_signup = false` under `[remotes.production.auth]` in `supabase/config.toml`.
 
 ## Local development
 

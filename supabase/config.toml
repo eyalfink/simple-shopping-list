@@ -1,5 +1,5 @@
-# Settings for the local stack (`npx supabase start`).
-# The hosted project's auth settings are listed in docs/DEPLOYMENT.md.
+# Used by the local stack (`npx supabase start`) and pushed to the hosted project
+# by CI, which applies the [remotes.production] overrides at the end.
 project_id = "simple-shopping-list"
 
 [db]
@@ -11,6 +11,8 @@ additional_redirect_urls = ["http://localhost:5173/**"]
 
 [auth.email]
 enabled = true
+# The built-in mail service only delivers to members of the Supabase organization,
+# so nobody else could confirm their address.
 enable_confirmations = false
 
 # Lets AI agents sign in to the MCP server as a real user.
@@ -22,3 +24,10 @@ allow_dynamic_registration = true
 # The function verifies tokens itself: OAuth discovery has to work without one.
 [functions.mcp]
 verify_jwt = false
+
+[remotes.production]
+project_id = "gdicvwthvyzvuekmeyhl"
+
+[remotes.production.auth]
+site_url = "https://eyalfink.github.io/simple-shopping-list"
+additional_redirect_urls = ["https://eyalfink.github.io/simple-shopping-list/**"]
