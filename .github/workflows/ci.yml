@@ -58,7 +58,7 @@ jobs:
           fi
           npx supabase db push --yes --remote="$PROJECT"
           npx supabase config push --yes --remote="$PROJECT"
-          npx supabase functions deploy --use-api --remote="$PROJECT"
+          npx supabase functions deploy --yes --use-api --remote="$PROJECT"
 
   # After the backend, so the app never runs against a database it does not know yet.
   deploy-web:
