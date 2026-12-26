@@ -13,40 +13,25 @@
 *   **UI/UX:** Hebrew interface with RTL layout. Support full-size image viewing for items.
 
 ## Architecture
-*   **Frontend:** Web application built with Vue.js, designed for responsive mobile and desktop use.
-*   **Backend:** Firebase platform.
-*   **Database:** Firestore (NoSQL) for real-time synchronization and offline capabilities.
-*   **Authentication:** Firebase Authentication for secure user sign-in and authorization.
-*   **Agent Interaction:** MCP Server acting as a bridge between the AI agent and Firestore.
-*   **Hosting:** Firebase Hosting (Free Spark Tier).
+*   **Frontend:** Web application built with Vue.js, responsive for mobile and desktop, installable, and usable offline.
+*   **Backend:** Supabase platform. Chosen over Firebase because Firebase's free plan no longer includes image storage.
+*   **Database:** Postgres with Supabase Realtime for synchronization. Edits made offline are queued on the device and sent later.
+*   **Authentication:** Supabase Auth for secure user sign-in and authorization.
+*   **Agent Interaction:** MCP Server (Supabase Edge Function) acting as a bridge between the AI agent and the database. Agents sign in through OAuth as a specific user.
+*   **Hosting:** GitHub Pages.
+
+Setup and deployment: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Data Model & Database Schema
 
-### Collection: `lists`
-Represents individual shopping lists.
-*   `id`: String (Firestore auto-generated)
-*   `name`: String (Name of the list, e.g., "Home")
-*   `householdId`: String (ID of the associated household)
+Defined in [supabase/migrations](supabase/migrations).
 
-### Collection: `household_members`
-Links users to their respective households.
-*   `userId`: String
-*   `householdId`: String
-
-### Collection: `items`
-Represents individual items within a specific list.
-*   `id`: String (Firestore auto-generated or timestamp-based)
-*   `listId`: String (Reference to `lists.id`)
-*   `name`: String (Product name)
-*   `quantity`: String/Number (Amount needed)
-*   `checked`: Boolean (True if bought, False if active)
-*   `imageUrl`: String (URL to the product image)
-*   `updatedAt`: Timestamp (When the item was last modified)
-
-### Global Collection: `product_history`
-Stores all unique products ever added across all lists to power the autocomplete/suggestion engine.
-*   `name`: String (Unique product name)
-*   `category`: String (Optional, for future sorting)
+*   `households`: A home that shares lists.
+*   `household_members`: Links each user to one household.
+*   `household_invites`: Invite links, valid for a week.
+*   `lists`: Shopping lists of a household.
+*   `items`: Items of a list: `name`, `quantity`, `checked` (true if bought), `image_path`, `updated_at`.
+*   `product_history`: Every product a household ever added, for the suggestion engine. Kept per household, so households do not see each other's products.
 
 ## UX/UI Workflows
 
@@ -59,9 +44,9 @@ Stores all unique products ever added across all lists to power the autocomplete
 1.  **Input:** A text field for adding a new product.
 2.  **Suggestion Engine:** As the user types, a dropdown appears showing matching products from `product_history`.
 3.  **Submission:** The user can select a suggested product or type a new name.
-4.  **Action:** The item is created with `checked: false` and added to the selected list's `items` sub-collection.
+4.  **Action:** The item is created with `checked: false` and added to the selected list.
 
-## Security & Permissions (Firestore Security Rules)
+## Security & Permissions (Row Level Security)
 *   Users must be authenticated.
-*   A user can only read/write documents linked to their `householdId`.
+*   A user can only read/write data of their own household.
 *   Anyone within the household can create a list or add members.

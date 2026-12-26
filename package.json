@@ -1,0 +1,28 @@
+{
+  "name": "simple-shopping-list",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "vue-tsc --noEmit",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --port 5173",
+    "test": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration"
+  },
+  "dependencies": {
+    "@fontsource-variable/rubik": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "supabase": "^3.8.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.5"
+  }
+}
