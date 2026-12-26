@@ -1,0 +1,24 @@
+# Settings for the local stack (`npx supabase start`).
+# The hosted project's auth settings are listed in docs/DEPLOYMENT.md.
+project_id = "simple-shopping-list"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/**"]
+
+[auth.email]
+enabled = true
+enable_confirmations = false
+
+# Lets AI agents sign in to the MCP server as a real user.
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/oauth/consent"
+allow_dynamic_registration = true
+
+# The function verifies tokens itself: OAuth discovery has to work without one.
+[functions.mcp]
+verify_jwt = false
