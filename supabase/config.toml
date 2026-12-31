@@ -10,9 +10,8 @@ site_url = "http://localhost:5173"
 additional_redirect_urls = ["http://localhost:5173/**"]
 
 [auth.email]
+# Local development and tests only: production signs in with Google.
 enabled = true
-# The built-in mail service only delivers to members of the Supabase organization,
-# so nobody else could confirm their address.
 enable_confirmations = false
 
 # Lets AI agents sign in to the MCP server as a real user.
@@ -31,3 +30,11 @@ project_id = "gdicvwthvyzvuekmeyhl"
 [remotes.production.auth]
 site_url = "https://eyalfink.github.io/simple-shopping-list"
 additional_redirect_urls = ["https://eyalfink.github.io/simple-shopping-list/**"]
+
+[remotes.production.auth.email]
+enabled = false
+
+[remotes.production.auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"

@@ -27,10 +27,16 @@ Change these in the repository, not in the Supabase dashboard: the next deploy o
 3. **GitHub secret:** save the token under **Settings → Secrets and variables → Actions** as
    `SUPABASE_ACCESS_TOKEN`. Do not commit it or paste it in a chat.
 
-### Optional: Google sign-in
+4. **Google sign-in:** in the [Google Cloud console](https://console.cloud.google.com/auth/overview), create a
+   project and set up its consent screen (audience: **External**), then **publish the app**; while it is in testing
+   only listed test users can sign in. Create an OAuth client of type **Web application** with this authorized
+   redirect URI:
 
-Enable the Google provider in Supabase with an OAuth client from Google Cloud, and add `VITE_GOOGLE_LOGIN=true`
-to `.env.production`.
+   ```
+   https://gdicvwthvyzvuekmeyhl.supabase.co/auth/v1/callback
+   ```
+
+   Save its ID and secret as the repository secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
 ## Connecting an AI agent
 
@@ -41,7 +47,6 @@ custom connector in Claude, sign in, and approve. The agent acts as that user an
 
 - Supabase pauses free projects after a week without activity. Nothing is lost; restore the project from the
   dashboard.
-- Forgotten passwords have to be reset by the project owner in the Supabase dashboard, unless custom SMTP or Google sign-in is set up.
 - Anyone can open an account, but sees nothing without an invite. To close registration once everyone has
   joined, set `enable_signup = false` under `[remotes.production.auth]` in `supabase/config.toml`.
 
@@ -54,7 +59,16 @@ npm install
 npx supabase start
 ```
 
-Put the printed `API_URL` and `PUBLISHABLE_KEY` in `.env.local` under the names above, then:
+Put the printed `API_URL` and `PUBLISHABLE_KEY` in `.env.local`, with password sign-in because the
+local stack has no Google credentials:
+
+```
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+VITE_PASSWORD_LOGIN=true
+```
+
+Then:
 
 ```bash
 npm run dev
