@@ -6,6 +6,7 @@ defineProps<{ invited: boolean }>()
 
 // The local stack has no Google credentials, so development signs in with a password.
 const passwordLogin = import.meta.env.VITE_PASSWORD_LOGIN === 'true'
+const privacyUrl = `${import.meta.env.BASE_URL}privacy.html`
 const isNew = ref(false)
 const email = ref('')
 const password = ref('')
@@ -81,5 +82,7 @@ async function google() {
       </svg>
       כניסה עם Google
     </button>
+    <!-- Google requires the home page to link to the privacy policy. -->
+    <p><a :href="privacyUrl">מדיניות פרטיות</a></p>
   </main>
 </template>

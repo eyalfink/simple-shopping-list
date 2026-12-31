@@ -97,6 +97,9 @@ input[dir='ltr'] {
   border: 1px solid var(--line);
   background: var(--surface);
 }
+.panel a {
+  color: var(--action);
+}
 .link {
   padding: 0 0.3rem;
   color: var(--action);
