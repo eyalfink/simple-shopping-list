@@ -130,6 +130,16 @@ label {
   justify-self: start;
 }
 
+.google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+.google svg {
+  width: 20px;
+}
+
 /* Shopping screen */
 .bar {
   position: sticky;
